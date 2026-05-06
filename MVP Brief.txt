@@ -1,0 +1,331 @@
+Receiving Management App — MVP Brief
+
+1. Core Purpose
+
+An app that lets a receiver quickly document a delivery, generate a visible ticket number, email the right people, and create a searchable digital record tied to the physical material.
+
+Core idea:
+
+Every delivery gets a ticket number that connects the physical material to the digital record.
+
+Platform Split:
+Receiver workflow — Mobile only. Receivers work on the dock with a phone. The ticket creation experience is a native mobile app.
+Dashboard, Buyer, and Admin workflows — Desktop first. Buyers, PMs, and admins primarily work at a desk. The dashboard and management views are a web application designed for desktop screens.
+
+2. MVP User Flow
+
+Receiver Flow
+Receiver logs in (session is very persistent — minimize re-authentication).
+Receiver opens a new ticket.
+Ticket number displays immediately.
+Receiver writes ticket number on material or attached note.
+Receiver takes 1 photo or uploads from device gallery.
+Receiver scans packing slip or BOL or shipping label using built-in document scanner (edge detection, perspective correction, PDF output — modeled after Genius Scan). Only 1 scan per ticket.
+Receiver selects one or more recipients.
+Receiver optionally selects a shipper.
+Receiver optionally adds a note.
+Receiver submits.
+Email is sent immediately via Resend (system email). If send fails, ticket is still saved.
+Ticket is stored in dashboard.
+
+Offline Behavior
+If the receiver has poor or no connectivity, the ticket queues locally on the device.
+Queued tickets must push to the server automatically when connectivity is restored.
+No persistent saved record remains on the receiver's device after sync.
+
+No drafts. No alternate notification channels (email only for push notifications; in-app notifications on login — see §4H).
+
+3. User Roles
+
+All users have accounts and log in with email/password. Sessions should be very persistent for all roles.
+
+Receiver Can:
+
+Create delivery tickets
+View ticket number
+Take or upload 1 photo
+Scan 1 document (edge detection, perspective correction, PDF output)
+Select multiple recipients
+Optionally select a shipper
+Add optional note
+Submit ticket
+View all company tickets on the dashboard (via mobile app or web)
+
+Buyer / PM Can:
+
+Receive email notifications with ticket details and scan attachment
+Log in with email/password
+View all company tickets on the dashboard
+Claim a ticket (one claimant per ticket; claimant identity is visible to all users)
+Reject a ticket (see §4E for rejection behavior)
+Add a note with claim instructions
+Receive in-app notification indicator on login
+
+Admin Can:
+
+Everything Receivers and Buyers can do, plus:
+Manage users (create, edit, deactivate, set roles)
+Manage groups/divisions (managed lookup list)
+Manage shipper list (managed lookup list)
+Set company timezone (used for all timestamp display)
+Set ticket number prefix
+Delete tickets (only admins can delete)
+
+4. Core MVP Features
+
+A. Ticket Number System
+
+Every new receiver entry generates a unique ticket number.
+
+Requirements
+Displays as soon as a ticket screen opens
+Large and obvious at top of screen
+Receiver can physically write it on material
+Included in email
+Searchable in dashboard
+Unique and generated server-side
+
+Format
+
+[PREFIX]-0000000
+
+Default prefix: R
+Prefix is configurable by admin in company settings.
+7-digit zero-padded number.
+Example: R-0000001
+
+B. Delivery Capture
+
+Each ticket includes:
+
+Ticket number (auto-generated)
+Auto timestamp (server UTC, displayed in company timezone set by admin)
+Receiver name (from authenticated user record)
+1 photo (captured via camera or uploaded from device gallery)
+1 scanned document — packing slip, BOL, or shipping label (edge detection, perspective correction, PDF generation; only 1 document, not 1 of each)
+Multiple recipients (selected from user directory)
+Optional shipper (selected from managed lookup list or "Other" free-text entry)
+Optional receiver note
+
+OCR (text extraction from scanned documents) is NOT in scope for MVP.
+
+C. Recipient Selection
+
+Receiver selects recipients from a searchable dropdown.
+
+Search should work by:
+
+First name
+Last name
+Full name
+Group/division
+
+The dropdown queries the company's user database and returns relevant people/groups. All queries are scoped to the current company.
+
+D. Shipper Selection
+
+Shipper is selected from a managed lookup table maintained by Admin.
+
+Behavior:
+Dropdown displays all entries from the shipper lookup table (e.g., UPS, FedEx, LTL Freight).
+An "Other" option is available.
+When "Other" is selected, the dropdown transforms into a free-text input field so the receiver can type a custom shipper name.
+Shipper selection is optional.
+
+E. Email Notification
+
+Email is the only push notification channel. Sent via Resend from a system email address (e.g., noreply@[yourdomain].com).
+
+Email should include:
+
+Ticket number
+Photo (inline or linked)
+Scanned document (included as PDF attachment)
+Timestamp (displayed in company timezone)
+Receiver name
+Receiver note (if provided)
+Shipper (if provided)
+Link to ticket detail page
+
+Subject line format: [PREFIX]-0000001 — New Delivery Received
+
+If the email fails to send, the ticket is still saved. Failed sends should be logged for admin visibility (implementation detail — not a user-facing feature for MVP, but the system should not silently lose failures).
+
+F. Claiming & Rejection
+
+Buyers must log in to interact with a ticket.
+
+Claiming
+Only one buyer can claim a ticket.
+The claimant's identity is public — all users can see who claimed.
+Claiming sets ticket status to "Claimed."
+Claim includes: claimant name, claim note (instructions), claim timestamp.
+
+Rejection
+A buyer can reject a ticket.
+Rejecting buyer is removed from the ticket's recipient list. This is final — no notification is sent to anyone.
+If other recipients remain, the ticket stays at status "Unclaimed" and those recipients can still claim it.
+If no recipients remain after rejection (the only buyer rejected), the ticket persists at the top of the dashboard list with status "Unclaimed" until another user claims it or an admin removes it.
+
+Ticket Status (simple)
+Unclaimed — default when created
+Claimed — set when a buyer claims
+
+No other statuses for MVP.
+
+G. Dashboard
+
+Dashboard shows all company delivery records. Accessible to all authenticated users (Receivers, Buyers, Admins).
+
+Permissions:
+All users can view all company tickets.
+Only admins can delete tickets.
+
+List View Fields
+Ticket #
+Date/time (displayed in company timezone)
+Receiver
+Sent to (recipients)
+Status (Unclaimed / Claimed)
+Claiming party
+Note indicator
+Photo indicator (click to view inline, no download required)
+Scan indicator (click to view inline, no download required)
+
+Filters / Search
+Ticket number
+Date range
+Receiver
+Sent to
+Claiming party
+Status
+
+H. In-App Notifications
+
+When a user logs in, they should see an indicator (badge or unread count) for tickets that are relevant to them and have activity since their last visit. This is a passive indicator, not a real-time push system.
+
+I. Image & Document Handling
+
+Photo
+1 photo per ticket
+Capture via device camera OR upload from device gallery
+No video
+Image resizing/compression before storage:
+  Resize to ~1200px max dimension
+  Compress to JPEG quality ~70–80%
+
+Scanned Document
+1 scan per ticket
+Built-in document scanner with:
+  Edge detection
+  Perspective correction
+  PDF generation
+Modeled after Genius Scan UX
+OCR is NOT in scope for MVP
+
+Storage
+Use Cloudinary for image hosting (photo).
+  Handles resizing, compression, CDN delivery.
+Scanned PDFs also stored via Cloudinary or equivalent object storage.
+
+9. Technology
+
+Backend & Web Frontend
+Next.js (API routes + dashboard/buyer/admin UI)
+PostgreSQL (Vercel Postgres or Neon)
+Prisma (ORM)
+NextAuth (credentials provider, long-lived JWT sessions)
+Resend (transactional email)
+Cloudinary (image and PDF storage)
+
+Receiver Mobile App
+Built with the same React/Next.js codebase.
+Wrapped in Capacitor for native deployment to mobile devices.
+Capacitor is used strictly as a thin deployment wrapper — it provides native device access (camera, document scanner, offline storage) through isolated plugin calls. The application logic, UI, and backend are all standard web technology. If Capacitor were replaced, only the native plugin interface layer would change.
+
+Native capabilities accessed via Capacitor:
+Device camera and gallery access
+Document scanning (edge detection, perspective correction, PDF generation)
+Offline queue (local SQLite or filesystem, auto-sync on reconnect)
+Installable app (real icon on device, no browser required)
+
+Architecture Principle:
+Capacitor is a feature of the tool, not the foundation. All business logic, data flow, and UI components are framework-agnostic web code. Capacitor plugin calls are abstracted behind a service layer so they can be swapped without touching application code.
+
+10. Authentication
+
+Method: Email and password.
+
+All users (Receivers, Buyers, Admins) must have accounts and log in.
+Sessions must be very persistent across all roles. Users should rarely need to re-authenticate. "Stay logged in" is a critical UX requirement.
+
+11. Timezone
+
+Server stores all timestamps in UTC.
+Admin sets a company-level timezone in company settings.
+All timestamps displayed to users are converted to the company timezone.
+
+12. Data Model
+
+Delivery
+id
+ticket_number
+status (Unclaimed / Claimed)
+created_at (UTC)
+receiver_id → User
+image_url
+scan_url
+shipper_id → Shipper (nullable)
+shipper_custom (free-text, used when shipper_id is null / "Other")
+receiver_note
+claimed_by_id → User (nullable)
+claimed_at (UTC, nullable)
+company_id → Company
+
+Delivery Recipient
+id
+delivery_id → Delivery
+user_id → User
+
+Delivery Note
+id
+delivery_id → Delivery
+author_id → User
+note
+created_at (UTC)
+is_claimant (boolean)
+
+User
+id
+first_name
+last_name
+email
+password_hash
+group_id → Group
+role (Receiver / Buyer / Admin)
+company_id → Company
+
+Group
+id
+name
+company_id → Company
+
+Shipper
+id
+name
+company_id → Company
+
+Company
+id
+name
+timezone
+ticket_prefix (default: "R")
+
+13. Company Settings (Admin)
+
+Admins can configure:
+User management (create, edit, deactivate, assign roles)
+Groups/divisions (managed lookup list)
+Shipper list (managed lookup list)
+Company timezone (used for all display timestamps)
+Ticket number prefix

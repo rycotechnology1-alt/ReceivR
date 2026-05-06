@@ -1,0 +1,214 @@
+// Receiving Management App — Prisma Schema
+// ==========================================
+// This schema implements the data model defined in the MVP Brief.
+// All tables are company-scoped for multi-tenant isolation.
+// Timestamps are stored in UTC; display timezone is set per-company.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// ENUMS
+// =============================================================================
+
+enum Role {
+  RECEIVER
+  BUYER
+  ADMIN
+}
+
+enum DeliveryStatus {
+  UNCLAIMED
+  CLAIMED
+}
+
+// =============================================================================
+// COMPANY
+// =============================================================================
+// Root tenant. All data is scoped to a company.
+// ticket_counter is used for atomic sequential ticket number generation.
+
+model Company {
+  id            String   @id @default(cuid())
+  name          String
+  timezone      String   @default("America/New_York") // IANA timezone identifier
+  ticketPrefix  String   @default("R") @map("ticket_prefix")
+  ticketCounter Int      @default(0) @map("ticket_counter") // atomically incremented for each new ticket
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  users      User[]
+  groups     Group[]
+  shippers   Shipper[]
+  deliveries Delivery[]
+
+  @@map("companies")
+}
+
+// =============================================================================
+// USER
+// =============================================================================
+// All users (Receivers, Buyers, Admins) have accounts.
+// Email is globally unique (used as login credential).
+// Users can be deactivated without deleting their records.
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  firstName    String   @map("first_name")
+  lastName     String   @map("last_name")
+  role         Role     @default(RECEIVER)
+  isActive     Boolean  @default(true) @map("is_active") // soft deactivation
+  lastLoginAt  DateTime? @map("last_login_at") // updated on each login; used for in-app notification badge
+  companyId    String   @map("company_id")
+  groupId      String?  @map("group_id") // nullable — user may not be assigned to a group
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  company              Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  group                Group?              @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  deliveriesAsReceiver Delivery[]          @relation("DeliveryReceiver")
+  deliveriesAsClaimer  Delivery[]          @relation("DeliveryClaimer")
+  recipientEntries     DeliveryRecipient[]
+  notes                DeliveryNote[]
+
+  @@index([companyId])
+  @@index([companyId, lastName, firstName])
+  @@index([companyId, groupId])
+  @@map("users")
+}
+
+// =============================================================================
+// GROUP
+// =============================================================================
+// Admin-managed lookup list for divisions/groups within a company.
+// Used for organizing users and recipient search.
+
+model Group {
+  id        String   @id @default(cuid())
+  name      String
+  companyId String   @map("company_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  users   User[]
+
+  @@unique([companyId, name]) // no duplicate group names within a company
+  @@map("groups")
+}
+
+// =============================================================================
+// SHIPPER
+// =============================================================================
+// Admin-managed lookup list for shippers (UPS, FedEx, LTL Freight, etc.).
+// When receiver selects "Other", shipper_id is null and shipper_custom is used.
+
+model Shipper {
+  id        String   @id @default(cuid())
+  name      String
+  companyId String   @map("company_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  company    Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  deliveries Delivery[]
+
+  @@unique([companyId, name]) // no duplicate shipper names within a company
+  @@map("shippers")
+}
+
+// =============================================================================
+// DELIVERY
+// =============================================================================
+// Core ticket record. Created by a receiver on the dock.
+// ticket_number is unique within a company (prefix + zero-padded counter).
+// claimed_by_id and claimed_at are denormalized from DeliveryNote for dashboard
+// query performance — set when a buyer claims the ticket.
+
+model Delivery {
+  id             String         @id @default(cuid())
+  ticketNumber   String         @map("ticket_number") // e.g. "R-0000001"
+  status         DeliveryStatus @default(UNCLAIMED)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  receiverId     String         @map("receiver_id")
+  imageUrl       String?        @map("image_url") // Cloudinary URL for photo
+  scanUrl        String?        @map("scan_url") // Cloudinary URL for scanned PDF
+  shipperId      String?        @map("shipper_id") // null when "Other" or not selected
+  shipperCustom  String?        @map("shipper_custom") // free-text when "Other" is selected
+  receiverNote   String?        @map("receiver_note")
+  claimedById    String?        @map("claimed_by_id")
+  claimedAt      DateTime?      @map("claimed_at")
+  emailSent      Boolean        @default(false) @map("email_sent") // tracks email delivery success
+  companyId      String         @map("company_id")
+
+  // Relations
+  company    Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  receiver   User                @relation("DeliveryReceiver", fields: [receiverId], references: [id], onDelete: Restrict)
+  claimedBy  User?               @relation("DeliveryClaimer", fields: [claimedById], references: [id], onDelete: SetNull)
+  shipper    Shipper?            @relation(fields: [shipperId], references: [id], onDelete: SetNull)
+  recipients DeliveryRecipient[]
+  notes      DeliveryNote[]
+
+  @@unique([companyId, ticketNumber]) // ticket numbers are unique within a company
+  @@index([companyId, status]) // dashboard filter: unclaimed tickets
+  @@index([companyId, createdAt]) // dashboard sort: newest first
+  @@index([companyId, receiverId]) // dashboard filter: by receiver
+  @@index([companyId, claimedById]) // dashboard filter: by claiming party
+  @@map("deliveries")
+}
+
+// =============================================================================
+// DELIVERY RECIPIENT
+// =============================================================================
+// Junction table: which users were notified about a delivery.
+// Recipients can be removed (e.g., when a buyer rejects — they are removed
+// from this table). This is a hard delete by design per the brief.
+
+model DeliveryRecipient {
+  id         String   @id @default(cuid())
+  deliveryId String   @map("delivery_id")
+  userId     String   @map("user_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([deliveryId, userId]) // a user can only be a recipient once per delivery
+  @@index([userId]) // find all deliveries sent to a specific user
+  @@map("delivery_recipients")
+}
+
+// =============================================================================
+// DELIVERY NOTE
+// =============================================================================
+// Notes added by buyers/PMs after delivery is created.
+// The note with is_claimant=true is the claim note (matches claimed_by_id on Delivery).
+// Only one note per delivery should have is_claimant=true.
+
+model DeliveryNote {
+  id         String   @id @default(cuid())
+  deliveryId String   @map("delivery_id")
+  authorId   String   @map("author_id")
+  note       String
+  isClaimant Boolean  @default(false) @map("is_claimant")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  author   User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([deliveryId])
+  @@map("delivery_notes")
+}

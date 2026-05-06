@@ -1,0 +1,9 @@
+node_modules
+.env
+.env*.local
+.next
+out
+build
+dist
+.vercel
+*.log

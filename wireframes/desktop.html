@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receiver App — Desktop Wireframe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: var(--bg-page); }
+    .sidebar-user { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .sidebar-user .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+    .page-title { display: flex; align-items: center; gap: 12px; }
+    .page-title h1 { font-size: 22px; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .stats-row { display: flex; gap: 16px; margin-bottom: 20px; }
+    .stat-card { flex: 1; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; }
+    .stat-card .stat-value { font-size: 28px; font-weight: 700; }
+    .stat-card .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .table-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .table-toolbar { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+    .table-toolbar .filter-bar { flex: 1; }
+    .data-table { margin: 0; }
+    .data-table thead th { padding: 10px 16px; }
+    .data-table tbody td { padding: 12px 16px; }
+    .ticket-link { font-family: var(--font-mono); font-weight: 600; color: var(--accent); cursor: pointer; }
+    .ticket-link:hover { text-decoration: underline; }
+    .media-icons { display: flex; gap: 6px; font-size: 16px; }
+    .pagination-wrapper { padding: 12px 20px; border-top: 1px solid var(--border); }
+
+    /* Detail page */
+    .detail-grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+    .detail-back { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; cursor: pointer; margin-bottom: 12px; text-decoration: none; }
+    .detail-back:hover { color: var(--accent); }
+    .detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .detail-header h1 { font-family: var(--font-mono); }
+    .detail-media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .detail-media-box { height: 200px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px; cursor: pointer; }
+    .detail-media-box:hover { border-color: var(--accent); color: var(--accent); }
+    .claim-card { background: var(--success-light); border: 1px solid var(--success); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px; }
+    .claim-card h4 { color: #15803d; margin-bottom: 6px; }
+    .action-buttons { display: flex; gap: 10px; margin-bottom: 16px; }
+    .notes-section { margin-top: 8px; }
+    .note-input-row { display: flex; gap: 8px; margin-top: 12px; }
+    .note-input-row .form-input { flex: 1; }
+
+    /* Admin pages */
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .settings-form { max-width: 560px; display: flex; flex-direction: column; gap: 20px; }
+    .settings-form .card { display: flex; flex-direction: column; gap: 16px; }
+  </style>
+</head>
+<body>
+  <div class="desktop-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">📦 ReceivR</div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-link active" onclick="showView('dashboard')"><span class="link-icon">📋</span> Dashboard</button>
+        <div class="sidebar-section">Admin</div>
+        <button class="sidebar-link" onclick="showView('users')"><span class="link-icon">👥</span> Users</button>
+        <button class="sidebar-link" onclick="showView('groups')"><span class="link-icon">🏷️</span> Groups</button>
+        <button class="sidebar-link" onclick="showView('shippers')"><span class="link-icon">🚚</span> Shippers</button>
+        <button class="sidebar-link" onclick="showView('settings')"><span class="link-icon">⚙️</span> Settings</button>
+      </nav>
+      <div class="sidebar-user">
+        <div class="avatar">JS</div>
+        <div><div class="font-semibold" style="color:white;">Jane Smith</div><div style="color:rgba(255,255,255,0.4); font-size:11px;">Admin</div></div>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="page-title"><h1 id="page-title-text">Dashboard</h1></div>
+        <div class="header-right">
+          <button class="btn-icon btn-ghost notif-badge" data-count="3">🔔</button>
+        </div>
+      </header>
+
+      <!-- Body -->
+      <div class="main-body">
+
+        <!-- ===== DASHBOARD VIEW ===== -->
+        <div id="view-dashboard" class="view-panel">
+          <div class="stats-row">
+            <div class="stat-card"><div class="stat-value" style="color:var(--warning);">12</div><div class="stat-label">Unclaimed</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:var(--success);">89</div><div class="stat-label">Claimed</div></div>
+            <div class="stat-card"><div class="stat-value">101</div><div class="stat-label">Total Tickets</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:var(--danger);">2</div><div class="stat-label">Email Failures</div></div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="filter-bar">
+                <select class="form-select" style="width:130px;"><option>All Status</option><option>Unclaimed</option><option>Claimed</option></select>
+                <input class="form-input" placeholder="Search ticket #..." style="width:160px;">
+                <select class="form-select" style="width:140px;"><option>All Receivers</option><option>Mike Johnson</option><option>Sarah Lee</option></select>
+                <select class="form-select" style="width:140px;"><option>All Recipients</option><option>Jane Smith</option><option>Bob Davis</option><option>Tom Wilson</option></select>
+                <input class="form-input" type="date" style="width:140px;">
+              </div>
+            </div>
+            <table class="data-table">
+              <thead><tr>
+                <th>Ticket #</th><th>Date / Time</th><th>Receiver</th><th>Sent To</th><th>Status</th><th>Claimed By</th><th>Media</th><th>Notes</th>
+              </tr></thead>
+              <tbody>
+                <tr onclick="showView('detail')"><td><span class="ticket-link">R-0000042</span></td><td>May 5, 3:40 PM</td><td>Mike Johnson</td><td>Jane Smith, Bob Davis</td><td><span class="badge badge-unclaimed">Unclaimed</span></td><td>—</td><td><span class="media-icons">📷 📄</span></td><td>—</td></tr>
+                <tr onclick="showView('detail')"><td><span class="ticket-link">R-0000041</span></td><td>May 5, 2:15 PM</td><td>Mike Johnson</td><td>Jane Smith</td><td><span class="badge badge-claimed">Claimed</span></td><td>Jane Smith</td><td><span class="media-icons">📷 📄</span></td><td>💬 1</td></tr>
+                <tr onclick="showView('detail')"><td><span class="ticket-link">R-0000040</span></td><td>May 5, 11:30 AM</td><td>Sarah Lee</td><td>Tom Wilson</td><td><span class="badge badge-unclaimed">Unclaimed</span></td><td>—</td><td><span class="media-icons">📷</span></td><td>—</td></tr>
+                <tr onclick="showView('detail')"><td><span class="ticket-link">R-0000039</span></td><td>May 4, 4:45 PM</td><td>Mike Johnson</td><td>Jane Smith</td><td><span class="badge badge-claimed">Claimed</span></td><td>Jane Smith</td><td><span class="media-icons">📷 📄</span></td><td>💬 2</td></tr>
+                <tr onclick="showView('detail')"><td><span class="ticket-link">R-0000038</span></td><td>May 4, 1:20 PM</td><td>Sarah Lee</td><td>Bob Davis, Lisa Chen</td><td><span class="badge badge-unclaimed">Unclaimed</span></td><td>—</td><td><span class="media-icons">📷 📄</span></td><td>—</td></tr>
+                <tr onclick="showView('detail')"><td><span class="ticket-link">R-0000037</span></td><td>May 3, 3:10 PM</td><td>Mike Johnson</td><td>Tom Wilson</td><td><span class="badge badge-claimed">Claimed</span></td><td>Tom Wilson</td><td><span class="media-icons">📷</span></td><td>💬 1</td></tr>
+              </tbody>
+            </table>
+            <div class="pagination-wrapper">
+              <div class="pagination">
+                <span>Showing 1–6 of 101 tickets</span>
+                <div class="pagination-buttons">
+                  <button class="active">1</button><button>2</button><button>3</button><button>...</button><button>17</button><button>→</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TICKET DETAIL VIEW ===== -->
+        <div id="view-detail" class="view-panel hidden">
+          <a class="detail-back" onclick="showView('dashboard')">← Back to Dashboard</a>
+          <div class="detail-header">
+            <h1>R-0000041</h1>
+            <span class="badge badge-claimed">Claimed</span>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-media-grid">
+                <div class="detail-media-box">📷 Photo — click to view</div>
+                <div class="detail-media-box">📄 Scanned PDF — click to view</div>
+              </div>
+              <div class="card">
+                <div class="info-row"><span class="info-label">Receiver</span><span class="info-value">Mike Johnson</span></div>
+                <div class="info-row"><span class="info-label">Date</span><span class="info-value">May 5, 2026 2:15 PM</span></div>
+                <div class="info-row"><span class="info-label">Shipper</span><span class="info-value">LTL Freight</span></div>
+                <div class="info-row"><span class="info-label">Sent To</span><span class="info-value">Jane Smith</span></div>
+                <div class="info-row"><span class="info-label">Receiver Note</span><span class="info-value">2 pallets, loading dock B</span></div>
+                <div class="info-row"><span class="info-label">Email</span><span class="info-value" style="color:var(--success);">✓ Sent</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="claim-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <h4>✓ Claimed by Jane Smith</h4>
+                  <span class="text-xs text-muted">May 5, 3:02 PM</span>
+                </div>
+                <p style="font-size:14px; margin-top:6px;">Deliver to Job 2417 trailer. Hold for crew pickup tomorrow morning.</p>
+              </div>
+              <div class="notes-section">
+                <h3 style="margin-bottom: 12px;">Notes</h3>
+                <div class="note-item">
+                  <div class="note-avatar">JS</div>
+                  <div class="note-content">
+                    <div class="flex justify-between"><span class="note-author">Jane Smith</span><span class="note-meta">May 5, 3:02 PM</span></div>
+                    <div class="note-text">Deliver to Job 2417 trailer. Hold for crew pickup tomorrow morning.</div>
+                    <div><span class="chip" style="margin-top:6px;">Claim Note</span></div>
+                  </div>
+                </div>
+                <div class="note-input-row">
+                  <input class="form-input" placeholder="Add a note...">
+                  <button class="btn btn-primary">Send</button>
+                </div>
+              </div>
+              <div style="margin-top: 20px;">
+                <button class="btn btn-danger btn-sm">🗑 Delete Ticket (Admin)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== USERS VIEW ===== -->
+        <div id="view-users" class="view-panel hidden">
+          <div class="admin-header">
+            <h2>Users</h2>
+            <button class="btn btn-primary" onclick="toggleModal('modal-user')">+ Add User</button>
+          </div>
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="filter-bar">
+                <input class="form-input" placeholder="Search users..." style="width:200px;">
+                <select class="form-select" style="width:130px;"><option>All Roles</option><option>Receiver</option><option>Buyer</option><option>Admin</option></select>
+                <select class="form-select" style="width:140px;"><option>All Groups</option><option>Electrical</option><option>Plumbing</option><option>Mechanical</option></select>
+                <select class="form-select" style="width:120px;"><option>Active</option><option>Inactive</option><option>All</option></select>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Group</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td class="font-semibold">Mike Johnson</td><td>mike@abcconstruction.com</td><td>Receiver</td><td>—</td><td><span class="badge badge-claimed">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr>
+                <tr><td class="font-semibold">Sarah Lee</td><td>sarah@abcconstruction.com</td><td>Receiver</td><td>—</td><td><span class="badge badge-claimed">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr>
+                <tr><td class="font-semibold">Jane Smith</td><td>jane@abcconstruction.com</td><td>Admin</td><td>Electrical</td><td><span class="badge badge-claimed">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr>
+                <tr><td class="font-semibold">Bob Davis</td><td>bob@abcconstruction.com</td><td>Buyer</td><td>Plumbing</td><td><span class="badge badge-claimed">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr>
+                <tr><td class="font-semibold">Tom Wilson</td><td>tom@abcconstruction.com</td><td>Buyer</td><td>Mechanical</td><td><span class="badge badge-claimed">Active</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr>
+                <tr style="opacity:0.5;"><td class="font-semibold">Lisa Chen</td><td>lisa@abcconstruction.com</td><td>Buyer</td><td>Electrical</td><td><span class="badge badge-unclaimed">Inactive</span></td><td><button class="btn btn-ghost btn-sm">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== GROUPS VIEW ===== -->
+        <div id="view-groups" class="view-panel hidden">
+          <div class="admin-header">
+            <h2>Groups / Divisions</h2>
+            <button class="btn btn-primary" onclick="toggleModal('modal-group')">+ Add Group</button>
+          </div>
+          <div class="table-card">
+            <table class="data-table">
+              <thead><tr><th>Group Name</th><th>Members</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td class="font-semibold">Electrical</td><td>12 users</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button></td></tr>
+                <tr><td class="font-semibold">Plumbing</td><td>8 users</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button></td></tr>
+                <tr><td class="font-semibold">Mechanical</td><td>6 users</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button></td></tr>
+                <tr><td class="font-semibold">Fire Protection</td><td>4 users</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== SHIPPERS VIEW ===== -->
+        <div id="view-shippers" class="view-panel hidden">
+          <div class="admin-header">
+            <h2>Shippers</h2>
+            <button class="btn btn-primary" onclick="toggleModal('modal-shipper')">+ Add Shipper</button>
+          </div>
+          <div class="table-card">
+            <table class="data-table">
+              <thead><tr><th>Shipper Name</th><th>Tickets</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td class="font-semibold">UPS</td><td>34</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button></td></tr>
+                <tr><td class="font-semibold">FedEx</td><td>28</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button></td></tr>
+                <tr><td class="font-semibold">LTL Freight</td><td>22</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button></td></tr>
+                <tr><td class="font-semibold">DHL</td><td>5</td><td><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== SETTINGS VIEW ===== -->
+        <div id="view-settings" class="view-panel hidden">
+          <h2 style="margin-bottom: 20px;">Company Settings</h2>
+          <div class="settings-form">
+            <div class="card">
+              <h3>General</h3>
+              <div class="form-group"><label class="form-label">Company Name</label><input class="form-input" value="ABC Construction"></div>
+              <div class="form-group"><label class="form-label">Timezone</label><select class="form-select"><option>America/New_York (ET)</option><option>America/Chicago (CT)</option><option>America/Denver (MT)</option><option>America/Los_Angeles (PT)</option></select></div>
+              <div class="form-group"><label class="form-label">Ticket Number Prefix</label><input class="form-input" value="R" style="width:120px;"><p class="text-xs text-muted" style="margin-top:4px;">Preview: R-0000042</p></div>
+            </div>
+            <button class="btn btn-primary" style="align-self:flex-start;">Save Changes</button>
+          </div>
+        </div>
+
+      </div><!-- /main-body -->
+    </div><!-- /main-content -->
+  </div>
+
+  <!-- ===== MODALS ===== -->
+  <div id="modal-user" class="modal-overlay hidden" onclick="if(event.target===this)toggleModal('modal-user')">
+    <div class="modal scale-in">
+      <div class="modal-header"><h2>Add User</h2><button class="modal-close" onclick="toggleModal('modal-user')">×</button></div>
+      <div class="flex flex-col gap-md">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group"><label class="form-label">First Name</label><input class="form-input" placeholder="Jane"></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" placeholder="Smith"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="jane@company.com"></div>
+        <div class="form-group"><label class="form-label">Temporary Password</label><input class="form-input" type="password" placeholder="••••••••"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group"><label class="form-label">Role</label><select class="form-select"><option>Receiver</option><option>Buyer</option><option>Admin</option></select></div>
+          <div class="form-group"><label class="form-label">Group</label><select class="form-select"><option value="">None</option><option>Electrical</option><option>Plumbing</option><option>Mechanical</option></select></div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+          <button class="btn btn-secondary" onclick="toggleModal('modal-user')">Cancel</button>
+          <button class="btn btn-primary" onclick="toggleModal('modal-user')">Create User</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-group" class="modal-overlay hidden" onclick="if(event.target===this)toggleModal('modal-group')">
+    <div class="modal scale-in">
+      <div class="modal-header"><h2>Add Group</h2><button class="modal-close" onclick="toggleModal('modal-group')">×</button></div>
+      <div class="flex flex-col gap-md">
+        <div class="form-group"><label class="form-label">Group Name</label><input class="form-input" placeholder="e.g. Electrical"></div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+          <button class="btn btn-secondary" onclick="toggleModal('modal-group')">Cancel</button>
+          <button class="btn btn-primary" onclick="toggleModal('modal-group')">Create Group</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-shipper" class="modal-overlay hidden" onclick="if(event.target===this)toggleModal('modal-shipper')">
+    <div class="modal scale-in">
+      <div class="modal-header"><h2>Add Shipper</h2><button class="modal-close" onclick="toggleModal('modal-shipper')">×</button></div>
+      <div class="flex flex-col gap-md">
+        <div class="form-group"><label class="form-label">Shipper Name</label><input class="form-input" placeholder="e.g. UPS"></div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+          <button class="btn btn-secondary" onclick="toggleModal('modal-shipper')">Cancel</button>
+          <button class="btn btn-primary" onclick="toggleModal('modal-shipper')">Create Shipper</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const titles = { dashboard:'Dashboard', detail:'Ticket Detail', users:'Users', groups:'Groups / Divisions', shippers:'Shippers', settings:'Company Settings' };
+    function showView(name) {
+      document.querySelectorAll('.view-panel').forEach(v => v.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      document.getElementById('page-title-text').textContent = titles[name] || name;
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      const map = { dashboard:0, detail:0, users:1, groups:2, shippers:3, settings:4 };
+      const links = document.querySelectorAll('.sidebar-link');
+      if (links[map[name]]) links[map[name]].classList.add('active');
+      window.scrollTo(0, 0);
+    }
+    function toggleModal(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+  </script>
+</body>
+</html>

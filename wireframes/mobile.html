@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Receiver App — Mobile Wireframe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Mobile shell */
+    body { background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .phone-frame {
+      width: 375px; height: 812px; background: var(--bg-page); border-radius: 40px;
+      overflow: hidden; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      display: flex; flex-direction: column;
+    }
+    .phone-frame .screen-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .phone-frame .screen-nav { position: sticky; bottom: 0; border-radius: 0 0 40px 40px; }
+
+    /* Mobile header */
+    .mobile-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mobile-header h1 { font-size: 20px; }
+    .mobile-back { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--accent); padding: 4px; }
+
+    /* Screen-specific */
+    .screen-content { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Login screen */
+    .login-screen { justify-content: center; align-items: center; padding: 40px 28px; }
+    .login-logo { font-size: 32px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .login-subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 32px; }
+    .login-form { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Home screen */
+    .new-ticket-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 20px; background: var(--accent); color: white; border: none;
+      border-radius: var(--radius-lg); font-size: 18px; font-weight: 700;
+      font-family: var(--font); cursor: pointer; box-shadow: 0 4px 16px rgba(59,130,246,0.3);
+    }
+    .new-ticket-btn:active { transform: scale(0.98); }
+    .recent-header { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .ticket-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .ticket-card:hover { background: var(--bg-hover); }
+    .ticket-id { font-weight: 700; font-size: 14px; font-family: var(--font-mono); }
+    .ticket-date { font-size: 12px; color: var(--text-muted); }
+    .ticket-sent { font-size: 12px; color: var(--text-secondary); }
+
+    /* New ticket screen */
+    .ticket-number-display {
+      background: var(--bg-header); color: white; text-align: center;
+      padding: 20px; border-radius: var(--radius-lg); margin-bottom: 4px;
+    }
+    .ticket-number-display .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.6; }
+    .ticket-number-display .number { font-size: 36px; font-weight: 700; font-family: var(--font-mono); letter-spacing: 0.04em; margin: 4px 0; }
+    .ticket-number-display .hint { font-size: 12px; opacity: 0.5; }
+    .media-row { display: flex; gap: 12px; }
+    .media-row .media-placeholder { flex: 1; padding: 18px 12px; }
+    .media-placeholder .icon { font-size: 24px; }
+    .media-placeholder .text { font-size: 12px; }
+    .selected-recipients { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+    /* Submitted screen */
+    .submitted-screen { justify-content: center; align-items: center; text-align: center; gap: 8px; }
+    .success-check { width: 72px; height: 72px; border-radius: 50%; background: var(--success-light); color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 8px; }
+    .submitted-ticket { font-size: 28px; font-weight: 700; font-family: var(--font-mono); }
+    .submitted-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 24px; }
+
+    /* Dashboard mobile */
+    .dash-search { padding: 0; }
+    .dash-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .dash-filter-chip {
+      padding: 6px 14px; border-radius: var(--radius-full); border: 1px solid var(--border);
+      background: var(--bg-card); font-size: 12px; font-weight: 500; white-space: nowrap;
+      cursor: pointer; font-family: var(--font);
+    }
+    .dash-filter-chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* Ticket detail mobile */
+    .detail-media { display: flex; gap: 10px; }
+    .detail-media-item {
+      flex: 1; height: 120px; background: var(--bg-input); border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center; font-size: 13px;
+      color: var(--text-muted); border: 1px solid var(--border); cursor: pointer;
+    }
+    .detail-section { margin-top: 4px; }
+    .detail-section h4 { margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .claim-actions { display: flex; gap: 10px; }
+
+    /* Wireframe label */
+    .wireframe-label {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.5);
+      padding: 4px 16px; border-radius: var(--radius-full); font-size: 11px;
+      font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; z-index: 300;
+    }
+  </style>
+</head>
+<body>
+  <div class="wireframe-label">Mobile Wireframe — Click nav to browse screens</div>
+
+  <div class="phone-frame">
+    <div class="screen-area">
+
+      <!-- ========== LOGIN SCREEN ========== -->
+      <div id="screen-login" class="wireframe-screen active">
+        <div class="screen-content login-screen">
+          <div class="login-logo">📦 ReceivR</div>
+          <div class="login-subtitle">Delivery tracking made simple</div>
+          <div class="login-form">
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input class="form-input" type="email" placeholder="you@company.com" value="mike.johnson@abcconstruction.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input class="form-input" type="password" placeholder="••••••••" value="password123">
+            </div>
+            <label class="form-checkbox">
+              <input type="checkbox" checked> Stay logged in
+            </label>
+            <button class="btn btn-primary btn-lg w-full" onclick="showScreen('screen-home')" style="margin-top: 8px;">Log In</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== HOME SCREEN ========== -->
+      <div id="screen-home" class="wireframe-screen">
+        <div class="mobile-header">
+          <h1>📦 ReceivR</h1>
+          <button class="btn-icon btn-ghost notif-badge" data-count="3" onclick="showScreen('screen-dashboard')">🔔</button>
+        </div>
+        <div class="screen-content">
+          <button class="new-ticket-btn" onclick="showScreen('screen-new-ticket')">
+            ＋ New Ticket
+          </button>
+          <div class="recent-header">
+            <h3>Recent Tickets</h3>
+            <button class="btn btn-ghost btn-sm" onclick="showScreen('screen-dashboard')">View All →</button>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <div class="ticket-card" onclick="showScreen('screen-detail')">
+              <div>
+                <div class="ticket-id">R-0000041</div>
+                <div class="ticket-date">Today, 2:15 PM</div>
+                <div class="ticket-sent">→ Jane Smith, Bob Davis</div>
+              </div>
+              <span class="badge badge-claimed">Claimed</span>
+            </div>
+            <div class="ticket-card" onclick="showScreen('screen-detail')">
+              <div>
+                <div class="ticket-id">R-0000040</div>
+                <div class="ticket-date">Today, 11:30 AM</div>
+                <div class="ticket-sent">→ Tom Wilson</div>
+              </div>
+              <span class="badge badge-unclaimed">Unclaimed</span>
+            </div>
+            <div class="ticket-card" onclick="showScreen('screen-detail')">
+              <div>
+                <div class="ticket-id">R-0000039</div>
+                <div class="ticket-date">Yesterday, 4:45 PM</div>
+                <div class="ticket-sent">→ Jane Smith</div>
+              </div>
+              <span class="badge badge-claimed">Claimed</span>
+            </div>
+            <div class="ticket-card" onclick="showScreen('screen-detail')">
+              <div>
+                <div class="ticket-id">R-0000038</div>
+                <div class="ticket-date">Yesterday, 1:20 PM</div>
+                <div class="ticket-sent">→ Bob Davis, Lisa Chen</div>
+              </div>
+              <span class="badge badge-unclaimed">Unclaimed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== NEW TICKET SCREEN ========== -->
+      <div id="screen-new-ticket" class="wireframe-screen">
+        <div class="mobile-header">
+          <button class="mobile-back" onclick="showScreen('screen-home')">←</button>
+          <h2>New Ticket</h2>
+          <div style="width:30px"></div>
+        </div>
+        <div class="screen-content">
+          <div class="ticket-number-display">
+            <div class="label">Your Ticket Number</div>
+            <div class="number">R-0000042</div>
+            <div class="hint">Write this number on the material</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Photo</label>
+            <div class="media-row">
+              <div class="media-placeholder">
+                <span class="icon">📷</span>
+                <span class="text">Take Photo</span>
+              </div>
+              <div class="media-placeholder">
+                <span class="icon">🖼️</span>
+                <span class="text">Upload</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Scan Document</label>
+            <div class="media-placeholder">
+              <span class="icon">📄</span>
+              <span class="text">Scan Packing Slip, BOL, or Shipping Label</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Recipients *</label>
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input class="form-input" placeholder="Search by name or group...">
+            </div>
+            <div class="selected-recipients">
+              <span class="chip">Jane Smith <span class="chip-remove">×</span></span>
+              <span class="chip">Bob Davis <span class="chip-remove">×</span></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Shipper (optional)</label>
+            <select class="form-select">
+              <option value="">Select shipper...</option>
+              <option>UPS</option>
+              <option>FedEx</option>
+              <option selected>LTL Freight</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Note (optional)</label>
+            <textarea class="form-textarea" placeholder="Add a note about this delivery...">Left at loading dock B, 2 pallets</textarea>
+          </div>
+
+          <button class="btn btn-primary btn-lg w-full" onclick="showScreen('screen-submitted')" style="margin-top: 8px;">
+            Submit Ticket
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== SUBMITTED SCREEN ========== -->
+      <div id="screen-submitted" class="wireframe-screen">
+        <div class="screen-content submitted-screen">
+          <div class="success-check">✓</div>
+          <div class="submitted-ticket">R-0000042</div>
+          <div style="font-size:16px; font-weight:600;">Ticket Submitted</div>
+          <div class="text-muted text-sm">Email sent to Jane Smith, Bob Davis</div>
+          <div class="submitted-actions">
+            <button class="btn btn-primary btn-lg w-full" onclick="showScreen('screen-new-ticket')">Create Another Ticket</button>
+            <button class="btn btn-secondary btn-lg w-full" onclick="showScreen('screen-dashboard')">Go to Dashboard</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== DASHBOARD SCREEN ========== -->
+      <div id="screen-dashboard" class="wireframe-screen">
+        <div class="mobile-header">
+          <h2>Dashboard</h2>
+          <button class="btn-icon btn-ghost notif-badge" data-count="3">🔔</button>
+        </div>
+        <div class="screen-content" style="gap: 12px;">
+          <div class="search-input-wrapper dash-search">
+            <span class="search-icon">🔍</span>
+            <input class="form-input" placeholder="Search tickets...">
+          </div>
+          <div class="dash-filters">
+            <button class="dash-filter-chip active">All</button>
+            <button class="dash-filter-chip">Unclaimed</button>
+            <button class="dash-filter-chip">Claimed</button>
+            <button class="dash-filter-chip">Today</button>
+          </div>
+          <div class="flex flex-col gap-sm">
+            <div class="ticket-card" onclick="showScreen('screen-detail')" style="border-left: 3px solid var(--warning);">
+              <div>
+                <div class="ticket-id">R-0000042</div>
+                <div class="ticket-date">Today, 3:40 PM · Mike Johnson</div>
+                <div class="ticket-sent">→ Jane Smith, Bob Davis</div>
+              </div>
+              <div class="flex flex-col items-center gap-xs">
+                <span class="badge badge-unclaimed">Unclaimed</span>
+                <span style="font-size:14px;">📷 📄</span>
+              </div>
+            </div>
+            <div class="ticket-card" onclick="showScreen('screen-detail')">
+              <div>
+                <div class="ticket-id">R-0000041</div>
+                <div class="ticket-date">Today, 2:15 PM · Mike Johnson</div>
+                <div class="ticket-sent">→ Jane Smith · Claimed by Jane Smith</div>
+              </div>
+              <div class="flex flex-col items-center gap-xs">
+                <span class="badge badge-claimed">Claimed</span>
+                <span style="font-size:14px;">📷 📄 💬</span>
+              </div>
+            </div>
+            <div class="ticket-card" onclick="showScreen('screen-detail')">
+              <div>
+                <div class="ticket-id">R-0000040</div>
+                <div class="ticket-date">Today, 11:30 AM · Sarah Lee</div>
+                <div class="ticket-sent">→ Tom Wilson</div>
+              </div>
+              <div class="flex flex-col items-center gap-xs">
+                <span class="badge badge-unclaimed">Unclaimed</span>
+                <span style="font-size:14px;">📷</span>
+              </div>
+            </div>
+            <div class="ticket-card" onclick="showScreen('screen-detail')">
+              <div>
+                <div class="ticket-id">R-0000039</div>
+                <div class="ticket-date">Yesterday, 4:45 PM · Mike Johnson</div>
+                <div class="ticket-sent">→ Jane Smith · Claimed by Jane Smith</div>
+              </div>
+              <div class="flex flex-col items-center gap-xs">
+                <span class="badge badge-claimed">Claimed</span>
+                <span style="font-size:14px;">📷 📄 💬</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TICKET DETAIL SCREEN ========== -->
+      <div id="screen-detail" class="wireframe-screen">
+        <div class="mobile-header">
+          <button class="mobile-back" onclick="showScreen('screen-dashboard')">←</button>
+          <h2>R-0000041</h2>
+          <span class="badge badge-claimed">Claimed</span>
+        </div>
+        <div class="screen-content" style="gap: 12px;">
+          <div class="detail-media">
+            <div class="detail-media-item">📷 Photo</div>
+            <div class="detail-media-item">📄 Scan (PDF)</div>
+          </div>
+
+          <div class="card">
+            <div class="info-row"><span class="info-label">Receiver</span><span class="info-value">Mike Johnson</span></div>
+            <div class="info-row"><span class="info-label">Date</span><span class="info-value">May 5, 2026 2:15 PM</span></div>
+            <div class="info-row"><span class="info-label">Shipper</span><span class="info-value">LTL Freight</span></div>
+            <div class="info-row"><span class="info-label">Sent To</span><span class="info-value">Jane Smith</span></div>
+            <div class="info-row"><span class="info-label">Receiver Note</span><span class="info-value">2 pallets, loading dock B</span></div>
+          </div>
+
+          <div class="card" style="background: var(--success-light); border-color: var(--success);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+              <h4 style="color: #15803d;">Claimed by Jane Smith</h4>
+              <span class="text-xs text-muted">May 5, 3:02 PM</span>
+            </div>
+            <p style="font-size: 14px;">Deliver to Job 2417 trailer. Hold for crew pickup tomorrow morning.</p>
+          </div>
+
+          <div class="detail-section">
+            <h4>Notes</h4>
+            <div class="note-item">
+              <div class="note-avatar">JS</div>
+              <div class="note-content">
+                <div class="flex justify-between">
+                  <span class="note-author">Jane Smith</span>
+                  <span class="note-meta">May 5, 3:02 PM</span>
+                </div>
+                <div class="note-text">Deliver to Job 2417 trailer. Hold for crew pickup tomorrow morning.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 4px;">
+            <div style="display: flex; gap: 8px;">
+              <input class="form-input" placeholder="Add a note..." style="flex:1;">
+              <button class="btn btn-primary">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /screen-area -->
+
+    <!-- Bottom Nav -->
+    <div class="screen-nav">
+      <button class="active" onclick="showScreen('screen-home')">
+        <span class="nav-icon">🏠</span>Home
+      </button>
+      <button onclick="showScreen('screen-new-ticket')">
+        <span class="nav-icon">➕</span>New Ticket
+      </button>
+      <button onclick="showScreen('screen-dashboard')">
+        <span class="nav-icon">📋</span>Dashboard
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function showScreen(id) {
+      document.querySelectorAll('.wireframe-screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      // Update nav
+      const navMap = { 'screen-home': 0, 'screen-new-ticket': 1, 'screen-dashboard': 2, 'screen-detail': 2 };
+      document.querySelectorAll('.screen-nav button').forEach((b, i) => {
+        b.classList.toggle('active', i === (navMap[id] ?? -1));
+      });
+      // Scroll to top
+      document.querySelector('.screen-area').scrollTop = 0;
+    }
+  </script>
+</body>
+</html>
